@@ -893,13 +893,49 @@ public class MainFrame extends JFrame {
         p.add(c);
         return p;
     }*/
+//    private JComponent buildDayView() {
+//        List<Deadline> deadlines = load(current.atStartOfDay(), current.plusDays(1).atStartOfDay());
+//
+//        JPanel list = new JPanel(new GridLayout(0, 1, 0, 0));
+//        list.setOpaque(false);
+//
+//        list.add(createRow(new JLabel(""), headerLabel("Prioritás"), headerLabel("Kész"), new JLabel("")));
+//
+//        for (Deadline d : deadlines) {
+//            list.add(createDeadlineRow(d));
+//        }
+//
+//        JPanel wrapper = new JPanel(new BorderLayout());
+//        wrapper.setOpaque(false);
+//        wrapper.add(list, BorderLayout.NORTH);
+//
+//        if (deadlines.isEmpty()) {
+//            JLabel empty = new JLabel("Erre a napra nincs határidő.", SwingConstants.CENTER);
+//            empty.setFont(new Font("Segoe UI", Font.ITALIC, 16));
+//            empty.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
+//            wrapper.add(empty, BorderLayout.CENTER);
+//        }
+//
+//        JScrollPane scroll = new JScrollPane(wrapper);
+//        scroll.setBorder(null);
+//        scroll.setOpaque(false);
+//        scroll.getViewport().setOpaque(false);
+//        return scroll;
+//    }
+
     private JComponent buildDayView() {
         List<Deadline> deadlines = load(current.atStartOfDay(), current.plusDays(1).atStartOfDay());
 
         JPanel list = new JPanel(new GridLayout(0, 1, 0, 0));
         list.setOpaque(false);
 
-        list.add(createRow(new JLabel(""), headerLabel("Prioritás"), headerLabel("Kész"), new JLabel("")));
+        list.add(createRow(
+                new JLabel(""),
+                headerLabel("Ismétlődés"),
+                headerLabel("Prioritás"),
+                headerLabel("Kész"),
+                new JLabel("")
+        ));
 
         for (Deadline d : deadlines) {
             list.add(createDeadlineRow(d));
@@ -930,59 +966,126 @@ public class MainFrame extends JFrame {
         return l;
     }
 
-    private JComponent createDeadlineRow(Deadline d) {
-        boolean expired = isDeadlineExpired(d);
-        boolean upcoming = isDeadlineUpcoming(d);
-        Color badgeBg = getDeadlineColor(d);
-        Color badgeFg = getDeadlineTextColor(d);
+//    private JComponent createDeadlineRow(Deadline d) {
+//        boolean expired = isDeadlineExpired(d);
+//        boolean upcoming = isDeadlineUpcoming(d);
+//        Color badgeBg = getDeadlineColor(d);
+//        Color badgeFg = getDeadlineTextColor(d);
+//
+//        String desc = d.getDescription() == null ? "" : escape(d.getDescription());
+//        String title = "<b>" + d.getDate().format(TIME) + "</b> - " + escape(d.getTitle());
+//        if (expired) title = "<s>" + title + "</s>";
+//
+//        JLabel text = new JLabel("<html>" + title + "<br><i><font size=-1 color=#444444>" + desc + "</font></i></html>");
+//        text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//        text.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+//
+//        String p = d.getPriority() == null ? "" : d.getPriority();
+//        String badgeText = upcoming ? "◆ " + p : p;
+//        JLabel priority = new JLabel(badgeText, SwingConstants.CENTER);
+//        priority.setOpaque(true);
+//        priority.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+//        priority.setFont(new Font("Segoe UI", Font.BOLD, 12));
+//        priority.setBackground(badgeBg);
+//        priority.setForeground(badgeFg);
+//
+//        boolean locked = expired || d.isDone();
+//
+//        JCheckBox done = new JCheckBox();
+//        done.setSelected(d.isDone());
+//        done.setOpaque(false);
+//        done.setEnabled(!locked);
+//        if (!locked) {
+//            done.addActionListener(e -> DeadlineActions.setDone(this, d, true, this::refresh));
+//        }
+//
+//        FlatButton del = new FlatButton("🗑", new Color(0xB91C1C), Color.WHITE, new Font("Segoe UI Emoji", Font.PLAIN, 13));
+//        FlatButton edit = new FlatButton("✎", locked ? new Color(0x9CA3AF) : new Color(0x6D28D9), Color.WHITE, new Font("Segoe UI Emoji", Font.BOLD, 14));
+//        del.setPreferredSize(new Dimension(30, 30));
+//        del.addActionListener(e -> DeadlineActions.deleteDeadline(this, d, this::refresh));
+//        edit.setPreferredSize(new Dimension(30, 30));
+//        if (!locked) {
+//            edit.addActionListener(e -> DeadlineEditDialog.open(this, d.getId(), this::refresh));
+//        }
+//        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+//        actions.setOpaque(false);
+//        actions.add(del);
+//        actions.add(edit);
+//
+//        JPanel row = createRow(text, priority, done, actions);
+//        if (expired) {
+//            row.setOpaque(true);
+//            row.setBackground(new Color(0xD3D7DC));
+//        }
+//        return row;
+//    }
+private JComponent createDeadlineRow(Deadline d) {
+    boolean expired = isDeadlineExpired(d);
+    boolean upcoming = isDeadlineUpcoming(d);
+    Color badgeBg = getDeadlineColor(d);
+    Color badgeFg = getDeadlineTextColor(d);
 
-        String desc = d.getDescription() == null ? "" : escape(d.getDescription());
-        String title = "<b>" + d.getDate().format(TIME) + "</b> - " + escape(d.getTitle());
-        if (expired) title = "<s>" + title + "</s>";
+    String desc = d.getDescription() == null ? "" : escape(d.getDescription());
+    String title = "<b>" + d.getDate().format(TIME) + "</b> - " + escape(d.getTitle());
+    if (expired) title = "<s>" + title + "</s>";
 
-        JLabel text = new JLabel("<html>" + title + "<br><i><font size=-1 color=#444444>" + desc + "</font></i></html>");
-        text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        text.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+    JLabel text = new JLabel("<html>" + title + "<br><i><font size=-1 color=#444444>" + desc + "</font></i></html>");
+    text.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+    text.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
 
-        String p = d.getPriority() == null ? "" : d.getPriority();
-        String badgeText = upcoming ? "◆ " + p : p;
-        JLabel priority = new JLabel(badgeText, SwingConstants.CENTER);
-        priority.setOpaque(true);
-        priority.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
-        priority.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        priority.setBackground(badgeBg);
-        priority.setForeground(badgeFg);
-
-        boolean locked = expired || d.isDone();
-
-        JCheckBox done = new JCheckBox();
-        done.setSelected(d.isDone());
-        done.setOpaque(false);
-        done.setEnabled(!locked);
-        if (!locked) {
-            done.addActionListener(e -> DeadlineActions.setDone(this, d, true, this::refresh));
-        }
-
-        FlatButton del = new FlatButton("🗑", new Color(0xB91C1C), Color.WHITE, new Font("Segoe UI Emoji", Font.PLAIN, 13));
-        FlatButton edit = new FlatButton("✎", locked ? new Color(0x9CA3AF) : new Color(0x6D28D9), Color.WHITE, new Font("Segoe UI Emoji", Font.BOLD, 14));
-        del.setPreferredSize(new Dimension(30, 30));
-        del.addActionListener(e -> DeadlineActions.deleteDeadline(this, d, this::refresh));
-        edit.setPreferredSize(new Dimension(30, 30));
-        if (!locked) {
-            edit.addActionListener(e -> DeadlineEditDialog.open(this, d.getId(), this::refresh));
-        }
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-        actions.setOpaque(false);
-        actions.add(del);
-        actions.add(edit);
-
-        JPanel row = createRow(text, priority, done, actions);
-        if (expired) {
-            row.setOpaque(true);
-            row.setBackground(new Color(0xD3D7DC));
-        }
-        return row;
+    String recText = getRecurrenceLabel(d);
+    boolean isRecurring = !"Nincs".equals(recText);
+    JLabel recurrence = new JLabel(isRecurring ? "◆ " + recText : "Nincs", SwingConstants.CENTER);
+    if (isRecurring) {
+        recurrence.setOpaque(true);
+        recurrence.setBackground(COLOR_RECURRING);
+        recurrence.setForeground(Color.WHITE);
+        recurrence.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        recurrence.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+    } else {
+        recurrence.setForeground(new Color(0x64748B));
+        recurrence.setFont(new Font("Segoe UI", Font.PLAIN, 13));
     }
+
+    String p = d.getPriority() == null ? "" : d.getPriority();
+    String badgeText = upcoming ? "◆ " + p : p;
+    JLabel priority = new JLabel(badgeText, SwingConstants.CENTER);
+    priority.setOpaque(true);
+    priority.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+    priority.setFont(new Font("Segoe UI", Font.BOLD, 12));
+    priority.setBackground(badgeBg);
+    priority.setForeground(badgeFg);
+
+    boolean locked = expired || d.isDone();
+
+    JCheckBox done = new JCheckBox();
+    done.setSelected(d.isDone());
+    done.setOpaque(false);
+    done.setEnabled(!locked);
+    if (!locked) {
+        done.addActionListener(e -> DeadlineActions.setDone(this, d, true, this::refresh));
+    }
+
+    FlatButton del = new FlatButton("🗑", new Color(0xB91C1C), Color.WHITE, new Font("Segoe UI Emoji", Font.PLAIN, 13));
+    FlatButton edit = new FlatButton("✎", locked ? new Color(0x9CA3AF) : new Color(0x6D28D9), Color.WHITE, new Font("Segoe UI Emoji", Font.BOLD, 14));
+    del.setPreferredSize(new Dimension(30, 30));
+    del.addActionListener(e -> DeadlineActions.deleteDeadline(this, d, this::refresh));
+    edit.setPreferredSize(new Dimension(30, 30));
+    if (!locked) {
+        edit.addActionListener(e -> DeadlineEditDialog.open(this, d.getId(), this::refresh));
+    }
+    JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+    actions.setOpaque(false);
+    actions.add(del);
+    actions.add(edit);
+
+    JPanel row = createRow(text, recurrence, priority, done, actions);
+    if (expired) {
+        row.setOpaque(true);
+        row.setBackground(new Color(0xD3D7DC));
+    }
+    return row;
+}
 
     private static boolean isDeadlineExpired(Deadline d) {
         return !d.isDone() && d.getDate() != null && d.getDate().isBefore(LocalDateTime.now());
@@ -1015,6 +1118,23 @@ public class MainFrame extends JFrame {
             return COLOR_NORMAL;
         }
         return COLOR_LOW;
+    }
+
+    private static String getRecurrenceLabel(Deadline d) {
+        if (d == null) {
+            return "Nincs";
+        }
+        DeadlineUpdater.Recurrence rec = DeadlineUpdater.deadline_get_recurrence(d.getId());
+        if (rec == null || rec == DeadlineUpdater.Recurrence.NONE) {
+            return "Nincs";
+        }
+        return switch (rec.name().toUpperCase(Locale.ROOT)) {
+            case "DAILY", "NAPI" -> "Napi";
+            case "WEEKLY", "HETI" -> "Heti";
+            case "MONTHLY", "HAVI" -> "Havi";
+            case "YEARLY", "ANNUALLY", "ÉVES", "EVES" -> "Éves";
+            default -> rec.toString();
+        };
     }
 
     private static Color getDeadlineTextColor(Deadline d) {
@@ -1158,7 +1278,29 @@ public class MainFrame extends JFrame {
         return row;
     } */
 
-    private JPanel createRow(JComponent c0, JComponent c1, JComponent c2, JComponent c3) {
+//    private JPanel createRow(JComponent c0, JComponent c1, JComponent c2, JComponent c3) {
+//        JPanel row = new JPanel(new GridBagLayout());
+//        row.setOpaque(false);
+//        row.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xB5BEC7)));
+//        GridBagConstraints gc = new GridBagConstraints();
+//        gc.gridy = 0;
+//        gc.fill = GridBagConstraints.BOTH;
+//        gc.weighty = 1;
+//
+//        gc.gridx = 0;
+//        gc.weightx = 1;
+//        row.add(c0, gc);
+//        gc.weightx = 0;
+//        gc.gridx = 1;
+//        row.add(fixedCell(c1, 110), gc);
+//        gc.gridx = 2;
+//        row.add(fixedCell(c2, 65), gc);
+//        gc.gridx = 3;
+//        row.add(fixedCell(c3, 95), gc);
+//        return row;
+//    }
+
+    private JPanel createRow(JComponent c0, JComponent c1, JComponent c2, JComponent c3, JComponent c4) {
         JPanel row = new JPanel(new GridBagLayout());
         row.setOpaque(false);
         row.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xB5BEC7)));
@@ -1172,11 +1314,13 @@ public class MainFrame extends JFrame {
         row.add(c0, gc);
         gc.weightx = 0;
         gc.gridx = 1;
-        row.add(fixedCell(c1, 110), gc);
+        row.add(fixedCell(c1, 115), gc);
         gc.gridx = 2;
-        row.add(fixedCell(c2, 65), gc);
+        row.add(fixedCell(c2, 110), gc);
         gc.gridx = 3;
-        row.add(fixedCell(c3, 95), gc);
+        row.add(fixedCell(c3, 65), gc);
+        gc.gridx = 4;
+        row.add(fixedCell(c4, 95), gc);
         return row;
     }
 
